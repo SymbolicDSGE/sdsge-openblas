@@ -1,0 +1,79 @@
+name: sdsge Windows
+
+on:
+  push:
+    branches: [ sdsge ]
+  pull_request:
+    branches: [ sdsge ]
+  workflow_dispatch: null
+  workflow_call: null
+
+
+env:
+  OPENBLAS_ROOT: "c:\\opt"
+  # Preserve working directory for calls into bash
+  # Without this, invoking bash will cd to the home directory
+  CHERE_INVOKING: "yes"
+  BASH_PATH: "C:\\Program Files\\Git\\bin\\bash.exe"
+  LLVM_VERSION: "22.1.8"
+
+jobs:
+  build:
+    name: ${{ matrix.PLAT }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, PLAT: x86_64, WHEEL_PLAT: win_amd64, PY_ARCH: x64, LLVM_ASSET: win64, INTERFACE64: '0' }
+
+    env:
+      PLAT: ${{ matrix.PLAT }}
+      WHEEL_PLAT: ${{ matrix.WHEEL_PLAT }}
+      INTERFACE64: ${{ matrix.INTERFACE64 }}
+
+    steps:
+
+    - uses: actions/checkout@v6.0.1
+
+    - name: Set up Python
+      uses: actions/setup-python@v6.2.0
+      with:
+        python-version: 3.12
+        architecture: ${{ matrix.PY_ARCH }}
+
+    - name: Download and install LLVM installer
+      # The runner images' preinstalled LLVM has no flang; the official
+      # installer does.
+      run: |
+        $url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-${env:LLVM_VERSION}/LLVM-${env:LLVM_VERSION}-${{ matrix.LLVM_ASSET }}.exe"
+        echo "Downloading $url"
+        Invoke-WebRequest $url -UseBasicParsing -OutFile LLVM-installer.exe
+        Start-Process -FilePath ".\LLVM-installer.exe" -ArgumentList "/S" -Wait
+        echo "C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+    - name: Install Ninja and CMake
+      run: |
+        python -m pip install --only-binary=:all: cmake==4.4.5 ninja==1.13.2
+        where cmake
+        where ninja
+        cmake --version
+        ninja --version
+
+    - name: Build
+      run: |
+        git submodule update --init --recursive
+        .\tools\build_steps_win.bat 64 32
+
+    - name: Test wheel
+      run: |
+        python -m pip install --no-index --find-links dist scipy_openblas32
+        python -m scipy_openblas32
+        python -c "import scipy_openblas32; print(scipy_openblas32.get_pkg_config())"
+
+    - uses: actions/upload-artifact@v6.0.0
+      with:
+        name: wheels-${{ matrix.PLAT }}
+        path: dist/scipy_openblas*.whl
