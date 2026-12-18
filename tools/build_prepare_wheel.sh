@@ -18,11 +18,11 @@ tar -C local/scipy_openblas64 -xf libs/openblas.tar.gz
 find local/scipy_openblas64/lib -maxdepth 1 -type l -delete
 rm local/scipy_openblas64/lib/*.a
 # Check that the pyproject.toml and the pkgconfig versions agree.
-echo "============ scipy-openblas.pc ======================="
-cat ./local/scipy_openblas64/lib/pkgconfig/scipy-openblas*.pc
-echo "============ scipy-openblas.pc ======================="
+echo "============ sdsge-openblas.pc ======================="
+cat ./local/scipy_openblas64/lib/pkgconfig/sdsge-openblas*.pc
+echo "============ sdsge-openblas.pc ======================="
 py_version=$(grep "^version" pyproject.toml | sed -e "s/version = \"//")
-pkg_version=$(grep "version=" ./local/scipy_openblas64/lib/pkgconfig/scipy-openblas*.pc | sed -e "s/version=//" | sed -e "s/dev//")
+pkg_version=$(grep "version=" ./local/scipy_openblas64/lib/pkgconfig/sdsge-openblas*.pc | sed -e "s/version=//" | sed -e "s/dev//")
 if [[ -z "$pkg_version" ]]; then
   echo Could not read version from pkgconfig file
   exit 1
@@ -33,7 +33,7 @@ if [[ $py_version != $pkg_version* ]]; then
 fi
 
 if [ "$MB_ML_LIBC" == "macosx" ]; then
-  soname=$(cd local/scipy_openblas64/lib; ls libscipy_openblas*.dylib)
+  soname=$(cd local/scipy_openblas64/lib; ls libsdsgeob_openblas*.dylib)
   echo otool -D local/scipy_openblas64/lib/$soname
   otool -D local/scipy_openblas64/lib/$soname
   # issue 153: there is a ".0" in the install_name. Remove it
@@ -47,19 +47,19 @@ echo "" >> LICENSE.txt
 cat tools/LICENSE_posix.txt >> LICENSE.txt
 
 if [ "${INTERFACE64}" != "1" ]; then
-    # rewrite the name of the project to scipy-openblas32
+    # rewrite the name of the project to sdsge-openblas
     # this is a hack, but apparently there is no other way to change the name
     # of a pyproject.toml project
     #
     # use the BSD variant of sed -i and remove the backup
-    sed -e "s/openblas64/openblas32/" -i.bak pyproject.toml
+    sed -e "s/scipy-openblas64/sdsge-openblas/" -e "s/scipy_openblas64/sdsge_openblas/g" -i.bak pyproject.toml
     rm *.bak
-    mv local/scipy_openblas64 local/scipy_openblas32
-    sed -e "s/openblas_get_config64_/openblas_get_config/" -i.bak local/scipy_openblas32/__init__.py
-    sed -e "s/cflags =.*/cflags = '-DBLAS_SYMBOL_PREFIX=scipy_'/" -i.bak local/scipy_openblas32/__init__.py
-    sed -e "s/openblas64/openblas32/" -i.bak local/scipy_openblas32/__main__.py
-    sed -e "s/openblas64/openblas32/" -i.bak local/scipy_openblas32/__init__.py
-    rm local/scipy_openblas32/*.bak
+    mv local/scipy_openblas64 local/sdsge_openblas
+    sed -e "s/openblas_get_config64_/openblas_get_config/" -i.bak local/sdsge_openblas/__init__.py
+    sed -e "s/cflags =.*/cflags = '-DBLAS_SYMBOL_PREFIX=sdsgeob_'/" -i.bak local/sdsge_openblas/__init__.py
+    sed -e "s/scipy_openblas64/sdsge_openblas/g" -i.bak local/sdsge_openblas/__main__.py
+    sed -e "s/scipy_openblas64/sdsge_openblas/g" -i.bak local/sdsge_openblas/__init__.py
+    rm local/sdsge_openblas/*.bak
 fi
 
 source tools/get_pkg_config.sh

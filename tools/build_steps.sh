@@ -165,7 +165,7 @@ function build_lib {
             local symbolsuffix="";
             ;;
     esac
-    interface_flags="$interface_flags SYMBOLPREFIX=scipy_ LIBNAMEPREFIX=scipy_ FIXED_LIBNAME=1"
+    interface_flags="$interface_flags SYMBOLPREFIX=sdsgeob_ LIBNAMEPREFIX=sdsgeob_ FIXED_LIBNAME=1"
 
     if [ "$MB_ML_LIBC" = "android" ]; then
         # It's difficult to install a Fortran compiler for this platform.
@@ -229,34 +229,34 @@ function build_lib {
     fi
     make PREFIX=$BUILD_PREFIX $interface_flags install
     popd
-    mv $BUILD_PREFIX/lib/pkgconfig/openblas*.pc $BUILD_PREFIX/lib/pkgconfig/scipy-openblas.pc
+    mv $BUILD_PREFIX/lib/pkgconfig/openblas*.pc $BUILD_PREFIX/lib/pkgconfig/sdsge-openblas.pc
     if [ "$interface64" = "1" ]; then
         # OpenBLAS does not install the symbol suffixed static library,
         # do it ourselves
         static_libname=$(basename `find OpenBLAS -maxdepth 1 -type f -name '*.a' \! -name '*.dll.a'`)
         renamed_libname=$(basename `find OpenBLAS -maxdepth 1 -type f -name '*.renamed'`)
         cp -f "OpenBLAS/${renamed_libname}" "$BUILD_PREFIX/lib/${static_libname}"
-        sed -e "s/\(^Cflags.*\)/\1 -DBLAS_SYMBOL_PREFIX=scipy_ -DBLAS_SYMBOL_SUFFIX=64_/" -i.bak $BUILD_PREFIX/lib/pkgconfig/scipy-openblas.pc
+        sed -e "s/\(^Cflags.*\)/\1 -DBLAS_SYMBOL_PREFIX=sdsgeob_ -DBLAS_SYMBOL_SUFFIX=64_/" -i.bak $BUILD_PREFIX/lib/pkgconfig/sdsge-openblas.pc
     else
-        sed -e "s/\(^Cflags.*\)/\1 -DBLAS_SYMBOL_PREFIX=scipy_/" -i.bak $BUILD_PREFIX/lib/pkgconfig/scipy-openblas.pc
+        sed -e "s/\(^Cflags.*\)/\1 -DBLAS_SYMBOL_PREFIX=sdsgeob_/" -i.bak $BUILD_PREFIX/lib/pkgconfig/sdsge-openblas.pc
     fi
-    rm $BUILD_PREFIX/lib/pkgconfig/scipy-openblas.pc.bak
+    rm $BUILD_PREFIX/lib/pkgconfig/sdsge-openblas.pc.bak
 
     if [ -n "$compat_lib" ]; then
         # The shared library picked these up from the link line (see
         # LIBGFORTRAN_COMPAT_LINK in the patch), but the static one is assembled
         # from OpenBLAS's own objects only; add them there too, so that linking
-        # libscipy_openblas*.a does not need libgfortran either.  Must come after
+        # libsdsgeob_openblas*.a does not need libgfortran either.  Must come after
         # the INTERFACE64 branch above, which overwrites the installed archive.
         local compat_dir=$(dirname "$compat_lib")
-        for static_lib in $BUILD_PREFIX/lib/libscipy_openblas*.a; do
+        for static_lib in $BUILD_PREFIX/lib/libsdsgeob_openblas*.a; do
             # An unmatched glob arrives as a literal, and `ar crs` would happily
             # create an archive at that bogus path.
             [ -f "$static_lib" ] || continue
             ar crs "$static_lib" "$compat_dir"/*.o
         done
-        assert_no_fortran_runtime $BUILD_PREFIX/lib/libscipy_openblas*.so \
-                                $BUILD_PREFIX/lib/libscipy_openblas*.dylib
+        assert_no_fortran_runtime $BUILD_PREFIX/lib/libsdsgeob_openblas*.so \
+                                $BUILD_PREFIX/lib/libsdsgeob_openblas*.dylib
     fi
 
     local out_name="openblas.tar.gz"
@@ -264,8 +264,8 @@ function build_lib {
     tar zcvf $ROOT_DIR/libs/$out_name \
         include/*blas* \
         include/*lapack* \
-        lib/libscipy_openblas* \
-        lib/pkgconfig/scipy-openblas* \
+        lib/libsdsgeob_openblas* \
+        lib/pkgconfig/sdsge-openblas* \
         lib/cmake/openblas
     popd
 }

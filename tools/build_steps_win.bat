@@ -1,4 +1,4 @@
-REM Build script for scipy_openblas wheels on Windows, x86_64 and ARM64 alike.
+REM Build script for sdsge_openblas wheels on Windows, x86_64 and ARM64 alike.
 
 REM Usage: build_steps_win.bat [build_bits] [if_bits]
 REM e.g build_steps_win.bat 64 64
@@ -58,7 +58,7 @@ REM Define destination directory
 pushd "%~dp0\.."
 set "ob_out_root=%CD%\local\scipy_openblas"
 set "ob_64=%ob_out_root%64"
-set "ob_32=%ob_out_root%32"
+set "ob_32=%CD%\local\sdsge_openblas"
 set "local_dir=%CD%\local"
 for /d %%D in ("%local_dir%\*") do (
     if /I not "%%~nxD"=="scipy_openblas64" (
@@ -113,7 +113,7 @@ if "%NIGHTLY%"=="true" (
 for /f "tokens=3 delims= " %%v in ('findstr /b "version = " ..\pyproject.toml') do set version=%%v
 set version=%version:"=%
 REM The cmake build ignores Makefile.rule and takes the version from
-REM CMakeLists.txt, which bakes it into scipy-openblas.pc,
+REM CMakeLists.txt, which bakes it into sdsge-openblas.pc,
 REM OpenBLASConfigVersion.cmake and the OPENBLAS_VERSION in openblas_config.h
 REM that openblas_get_config() reports.  Without this it stays at 0.3.34.dev.
 powershell -Command "(Get-Content CMakeLists.txt) -replace '^set\(OpenBLAS_VERSION .*', 'set(OpenBLAS_VERSION \"%version%\")' | Set-Content CMakeLists.txt"
@@ -248,8 +248,8 @@ cmake .. -G Ninja ^
  -DCMAKE_C_COMPILER=clang-cl ^
  -DCMAKE_Fortran_COMPILER=flang ^
  -DBUILD_SHARED_LIBS=ON ^
- -DSYMBOLPREFIX="scipy_" ^
- -DLIBNAMEPREFIX="scipy_" ^
+ -DSYMBOLPREFIX="sdsgeob_" ^
+ -DLIBNAMEPREFIX="sdsgeob_" ^
  -DUSE_THREAD=1 ^
  -DUSE_OPENMP=0 ^
  -DNUM_THREADS=24 ^
@@ -270,15 +270,15 @@ echo Build complete. Returning to Batch.
 
 cd ../..
 if "%if_bits%"=="32" (
-    echo Rewrite to scipy_openblas32
+    echo Rewrite to sdsge_openblas
     set out_pyproject=pyproject_64_32.toml
-    powershell -Command "(Get-Content 'pyproject.toml') -replace 'openblas64', 'openblas32' | Set-Content !out_pyproject!"
+    powershell -Command "(Get-Content 'pyproject.toml') -replace 'scipy-openblas64', 'sdsge-openblas' -replace 'scipy_openblas64', 'sdsge_openblas' | Set-Content !out_pyproject!"
     cd local
-    move scipy_openblas64 scipy_openblas32
-    powershell -Command "(Get-Content 'scipy_openblas32\__main__.py') -replace 'openblas64', 'openblas32' | Out-File 'scipy_openblas32\__main__.py' -Encoding utf8"
-    powershell -Command "(Get-Content 'scipy_openblas32\__init__.py') -replace 'openblas64', 'openblas32' | Out-File 'scipy_openblas32\__init__.py' -Encoding utf8"
-    powershell -Command "(Get-Content 'scipy_openblas32\__init__.py') -replace 'openblas_get_config64_', 'openblas_get_config' | Out-File 'scipy_openblas32\__init__.py' -Encoding utf8"
-    powershell -Command "(Get-Content 'scipy_openblas32\__init__.py') -replace 'cflags =.*', 'cflags = \"-DBLAS_SYMBOL_PREFIX=scipy_\"' | Out-File 'scipy_openblas32\__init__.py' -Encoding utf8"
+    move scipy_openblas64 sdsge_openblas
+    powershell -Command "(Get-Content 'sdsge_openblas\__main__.py') -replace 'scipy_openblas64', 'sdsge_openblas' | Out-File 'sdsge_openblas\__main__.py' -Encoding utf8"
+    powershell -Command "(Get-Content 'sdsge_openblas\__init__.py') -replace 'scipy_openblas64', 'sdsge_openblas' | Out-File 'sdsge_openblas\__init__.py' -Encoding utf8"
+    powershell -Command "(Get-Content 'sdsge_openblas\__init__.py') -replace 'openblas_get_config64_', 'openblas_get_config' | Out-File 'sdsge_openblas\__init__.py' -Encoding utf8"
+    powershell -Command "(Get-Content 'sdsge_openblas\__init__.py') -replace 'cflags =.*', 'cflags = \"-DBLAS_SYMBOL_PREFIX=sdsgeob_\"' | Out-File 'sdsge_openblas\__init__.py' -Encoding utf8"
     cd ..
 )
 
@@ -312,7 +312,7 @@ echo Writing CMake configuration files...
 if "%if_bits%"=="64" (
     set "cm_libname=scipy_openblas_64"
 ) else (
-    set "cm_libname=scipy_openblas"
+    set "cm_libname=sdsgeob_openblas"
 )
 powershell -Command "(Get-Content '%~dp0OpenBLASConfig.cmake.in') -replace '@VERSION@', '%version%' -replace '@LIBNAME@', '%cm_libname%' | Set-Content '%DEST_DIR%\lib\cmake\openblas\OpenBLASConfig.cmake'"
 if errorlevel 1 exit /b 1
@@ -336,20 +336,20 @@ if exist lapacke_mangling.h copy /Y lapacke_mangling.h "%DEST_DIR%\include\"
 if exist openblas_config.h copy /Y openblas_config.h "%DEST_DIR%\include\"
 
 REM Make sure the shipped lapacke.h uses the prefixed names the library exports
-findstr /c:"scipy_LAPACKE_dgesv" "%DEST_DIR%\include\lapacke.h" >NUL
+findstr /c:"sdsgeob_LAPACKE_dgesv" "%DEST_DIR%\include\lapacke.h" >NUL
 if errorlevel 1 (
-    echo Error: lapacke.h in %DEST_DIR%\include does not use the scipy_ prefix.
+    echo Error: lapacke.h in %DEST_DIR%\include does not use the sdsgeob_ prefix.
     exit /b 1
 )
 
-echo Create pkgconfig scipy-openblas.pc
+echo Create pkgconfig sdsge-openblas.pc
 if not exist "%DEST_DIR%\lib\pkgconfig" mkdir "%DEST_DIR%\lib\pkgconfig"
-copy /Y openblas*.pc "%DEST_DIR%\lib\pkgconfig\scipy-openblas.pc"
+copy /Y openblas*.pc "%DEST_DIR%\lib\pkgconfig\sdsge-openblas.pc"
 if errorlevel 1 exit /b 1
 cd ../..
 bash -e tools\get_pkg_config.sh
 if errorlevel 1 (
-    echo could not construct scipy-openblas.pc
+    echo could not construct sdsge-openblas.pc
     exit /b 1
 )
 
@@ -385,7 +385,7 @@ for %%f in (dist\*any.whl) do (
 )
 
 REM Locate the built wheel
-for /f %%f in ('dir /b dist\scipy_openblas*.whl 2^>nul') do set WHEEL_FILE=dist\%%f
+for /f %%f in ('dir /b dist\sdsge_openblas*.whl 2^>nul') do set WHEEL_FILE=dist\%%f
 
 if not defined WHEEL_FILE (
     echo Error: No wheel file found in dist folder.
@@ -398,7 +398,7 @@ if errorlevel 1 exit /b 1
  
 echo Testing
 python -m pip install pkgconf
-python -m pkgconf scipy-openblas --cflags
+python -m pkgconf sdsge-openblas --cflags
 if errorlevel 1 exit /b 1
 
 echo Done.

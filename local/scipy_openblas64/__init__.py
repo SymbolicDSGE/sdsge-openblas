@@ -53,11 +53,11 @@ def get_library(fullname=False):
         else:
             return os.path.splitext(libs[0])[0]
     else:
-        libs = [x for x in os.listdir(get_lib_dir()) if x.startswith("libscipy_openblas")]
+        libs = [x for x in os.listdir(get_lib_dir()) if x.startswith("libsdsgeob_openblas")]
         if fullname:
             return libs[0]
         else:
-            # remove the leading lib from libscipy_openblas*
+            # remove the leading lib from libsdsgeob_openblas*
             return os.path.splitext(libs[0])[0][3:]
 
 def get_pkg_config(use_preloading=False, use_prefix=False):
@@ -91,7 +91,7 @@ def get_pkg_config(use_preloading=False, use_prefix=False):
         incdir = get_include_dir()
 
     variables = {}
-    with open(f"{get_lib_dir()}/pkgconfig/scipy-openblas.pc") as pc_file:
+    with open(f"{get_lib_dir()}/pkgconfig/sdsge-openblas.pc") as pc_file:
         for line in pc_file:
             # The CMake build used by Windows ARM64 produces a Version: keyword but not
             # a version= variable, so parse both kinds of line.
@@ -145,10 +145,10 @@ def get_openblas_config():
             libnames = [x for x in os.listdir(lib_dir) if x.endswith(".dll")]
         else:
             # Get openblas*
-            libnames = [x for x in os.listdir(lib_dir) if x.startswith("libscipy")]
+            libnames = [x for x in os.listdir(lib_dir) if x.startswith("libsdsgeob")]
 
         dll = ctypes.CDLL(os.path.join(lib_dir, libnames[0]), ctypes.RTLD_GLOBAL)
-    openblas_config = dll.scipy_openblas_get_config64_
+    openblas_config = dll.sdsgeob_openblas_get_config64_
     openblas_config.restype = ctypes.c_char_p
     bytes = openblas_config()
     return bytes.decode("utf8")

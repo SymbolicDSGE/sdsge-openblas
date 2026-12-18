@@ -53,13 +53,13 @@ jobs:
 
 
   test_pypi-publish:
-    name: Publish scipy-openblas32 to TestPyPI
+    name: Publish sdsge-openblas to TestPyPI
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'testpypi'
     needs: [call-posix, call-windows]
     runs-on: ubuntu-latest
     environment:
       name: testpypi
-      url: https://test.pypi.org/project/scipy-openblas32/
+      url: https://test.pypi.org/project/sdsge-openblas/
     permissions:
       id-token: write  # mandatory for trusted publishing
     steps:
@@ -78,7 +78,7 @@ jobs:
           attestations: true
 
   pypi-publish:
-    name: Publish scipy-openblas32 to PyPI
+    name: Publish sdsge-openblas to PyPI
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'pypi'
     needs: [call-posix, call-windows, check-version]
     runs-on: ubuntu-latest

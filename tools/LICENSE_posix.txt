@@ -2,7 +2,7 @@
 ----
 
 Name: OpenBLAS
-Files: lib/libscipy_openblas*.so
+Files: lib/libsdsgeob_openblas*.so
 Description: bundled as a dynamically linked library
 Availability: https://github.com/OpenMathLib/OpenBLAS/
 License: BSD-3-Clause-Attribution
@@ -38,7 +38,7 @@ License: BSD-3-Clause-Attribution
 
 
 Name: LAPACK
-Files: lib/libscipy_openblas*.so
+Files: lib/libsdsgeob_openblas*.so
 Description: bundled in OpenBLAS
 Availability: https://github.com/OpenMathLib/OpenBLAS/
 License: BSD-3-Clause-Attribution
@@ -93,8 +93,8 @@ License: BSD-3-Clause-Attribution
 
 
 Name: GCC runtime library
-Files: scipy_openblas*/lib/libscipy_openblas*
-Description: libgfortran routines statically linked into libscipy_openblas
+Files: sdsge_openblas/lib/libsdsgeob_openblas*
+Description: libgfortran routines statically linked into libsdsgeob_openblas
 Availability: https://gcc.gnu.org/git/?p=gcc.git;a=tree;f=libgfortran
 License: GPL-3.0-with-GCC-exception
   Copyright (C) 2002-2017 Free Software Foundation, Inc.

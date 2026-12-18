@@ -2,7 +2,7 @@
 ----
 
 Name: OpenBLAS
-Files: libs/libscipy_openblas*.dll
+Files: libs/libsdsgeob_openblas*.dll
 Description: bundled as a dynamically linked library
 Availability: https://github.com/OpenMathLib/OpenBLAS/
 License: BSD-3-Clause-Attribution
@@ -38,7 +38,7 @@ License: BSD-3-Clause-Attribution
 
 
 Name: LAPACK
-Files: libs/libscipy_openblas*.dll
+Files: libs/libsdsgeob_openblas*.dll
 Description: bundled in OpenBLAS
 Availability: https://github.com/OpenMathLib/OpenBLAS/
 License: BSD-3-Clause-Attribution
@@ -93,7 +93,7 @@ License: BSD-3-Clause-Attribution
 
 
 Name: Flang runtime library
-Files: libs/libscipy_openblas*.dll
+Files: libs/libsdsgeob_openblas*.dll
 Description: statically linked into files compiled with LLVM flang
 Availability: https://github.com/llvm/llvm-project/tree/main/flang-rt
 License: Apache-2.0-with-LLVM-exception

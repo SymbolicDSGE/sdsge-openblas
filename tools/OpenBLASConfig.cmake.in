@@ -1,4 +1,4 @@
-# OpenBLASConfig.cmake for the scipy_openblas wheels.
+# OpenBLASConfig.cmake for the sdsge_openblas wheels.
 #
 # OpenBLAS's own cmake export (OpenBLASConfig.cmake plus an
 # OpenBLASTargets.cmake that it does not write into the build tree) describes

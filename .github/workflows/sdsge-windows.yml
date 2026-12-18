@@ -69,11 +69,11 @@ jobs:
 
     - name: Test wheel
       run: |
-        python -m pip install --no-index --find-links dist scipy_openblas32
-        python -m scipy_openblas32
-        python -c "import scipy_openblas32; print(scipy_openblas32.get_pkg_config())"
+        python -m pip install --no-index --find-links dist sdsge_openblas
+        python -m sdsge_openblas
+        python -c "import sdsge_openblas; print(sdsge_openblas.get_pkg_config())"
 
     - uses: actions/upload-artifact@v6.0.0
       with:
         name: wheels-${{ matrix.PLAT }}
-        path: dist/scipy_openblas*.whl
+        path: dist/sdsge_openblas*.whl
