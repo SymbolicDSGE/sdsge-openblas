@@ -147,7 +147,7 @@ def get_openblas_config():
             # Get openblas*
             libnames = [x for x in os.listdir(lib_dir) if x.startswith("libsdsgeob")]
 
-        dll = ctypes.CDLL(os.path.join(lib_dir, libnames[0]), ctypes.RTLD_GLOBAL)
+        dll = ctypes.CDLL(os.path.join(lib_dir, libnames[0]))
     openblas_config = dll.sdsgeob_openblas_get_config64_
     openblas_config.restype = ctypes.c_char_p
     bytes = openblas_config()

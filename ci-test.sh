@@ -48,3 +48,14 @@ if [ -n "$found" ]; then
     exit 1
 fi
 assert_no_fortran_runtime "$openblas_lib"
+
+# Every exported symbol carries the prefix, so none can interpose on another
+# OpenBLAS in the same process.
+if [[ "$openblas_lib" == *.so ]]; then
+    unprefixed=$(nm -D --defined-only "$openblas_lib" | awk '$3 !~ /^sdsgeob_/ {print $3}')
+    if [ -n "$unprefixed" ]; then
+        echo "FAIL: $openblas_lib exports $(echo "$unprefixed" | wc -l) unprefixed symbols:"
+        echo "$unprefixed" | head -20
+        exit 1
+    fi
+fi

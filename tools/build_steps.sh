@@ -166,6 +166,11 @@ function build_lib {
             ;;
     esac
     interface_flags="$interface_flags SYMBOLPREFIX=sdsgeob_ LIBNAMEPREFIX=sdsgeob_ FIXED_LIBNAME=1"
+    if [ "$MB_ML_LIBC" = "manylinux" ]; then
+        # Export only the prefixed API: unprefixed OpenBLAS internals would
+        # interpose on other OpenBLAS copies in the process.
+        interface_flags="$interface_flags LDFLAGS=-Wl,--version-script=$ROOT_DIR/tools/sdsgeob.map"
+    fi
 
     if [ "$MB_ML_LIBC" = "android" ]; then
         # It's difficult to install a Fortran compiler for this platform.
