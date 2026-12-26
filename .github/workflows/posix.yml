@@ -21,7 +21,7 @@ on:
 jobs:
   build:
     name: ${{ matrix.MB_ML_LIBC }}_${{ matrix.PLAT}}, ${{ matrix.INTERFACE64 == '1' && '64' || '32' }}
-    runs-on: ${{ matrix.os == 'macos-15' && 'm2-local' || matrix.os }}
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
@@ -78,7 +78,8 @@ jobs:
     - name: Set up Xcode
       if: ${{ startsWith(matrix.os, 'macos-15') }}
       run: |
-        echo "DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer" >> "$GITHUB_ENV"
+        # GitHub recommends explicitly selecting the desired Xcode version
+        sudo xcode-select --switch /Applications/Xcode_16.4.app
 
     - name: Set up QEMU
       if: matrix.PLAT == 'ppc64le' || matrix.PLAT == 's390x' || matrix.PLAT == 'riscv64'
