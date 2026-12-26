@@ -12,7 +12,7 @@ on:
 jobs:
   build:
     name: ${{ matrix.MB_ML_LIBC }}_${{ matrix.PLAT}}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'macos-15' && 'm2-local' || matrix.os }}
     defaults:
       run:
         shell: bash
@@ -34,10 +34,9 @@ jobs:
         fetch-depth: 0
 
     - name: Set up Xcode
-      if: ${{ startsWith(matrix.os, 'macos-15') }}
+      if: ${{ matrix.os == 'macos-15' }}
       run: |
-        # GitHub recommends explicitly selecting the desired Xcode version
-        sudo xcode-select --switch /Applications/Xcode_16.4.app
+        echo "DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer" >> "$GITHUB_ENV"
 
     - name: Build and Test wheels
       uses: pypa/cibuildwheel@v4.1.0
