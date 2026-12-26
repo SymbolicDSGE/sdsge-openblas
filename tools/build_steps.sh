@@ -136,6 +136,7 @@ function build_lib {
             CFLAGS="$CFLAGS -ftrapping-math -mmacos-version-min=11.0"
             MACOSX_DEPLOYMENT_TARGET="11.0"
             export SDKROOT=${SDKROOT:-$(xcrun --show-sdk-path)}
+            local dynamic_list="VORTEX VORTEXM4"
             ;;
         *_s390x)
             # The TargetList.txt has only ZARCH_GENERIC, Z13, Z14. Not worth
